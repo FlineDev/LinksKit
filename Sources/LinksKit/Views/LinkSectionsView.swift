@@ -7,6 +7,26 @@ struct LinkSectionsView: View {
 
    var body: some View {
       ForEach(self.linkSections) { linkSection in
+         #if os(watchOS)
+         if let title = linkSection.title {
+            Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+         }
+         ForEach(linkSection.entries) { entry in
+            switch entry {
+            case .link(let link):
+               Button {
+                  self.openURL(link.url)
+               } label: {
+                  Label(link.title, systemImage: link.systemImage)
+               }
+            case .menu(let menu):
+               Label(menu.title, systemImage: menu.systemImage)
+                  .font(.headline)
+                  .accessibilityAddTraits(.isHeader)
+               LinkSectionsView(linkSections: menu.linkSections)
+            }
+         }
+         #else
          Section {
             ForEach(linkSection.entries) { entry in
                switch entry {
@@ -35,6 +55,7 @@ struct LinkSectionsView: View {
                Text(title)
             }
          }
+         #endif
       }
    }
 }
